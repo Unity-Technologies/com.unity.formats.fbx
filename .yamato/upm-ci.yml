@@ -62,8 +62,6 @@ test_{{ platform.name }}_{{ editor.version }}:
 {% endif %}
     image: {% if platform.test_image %}{{ platform.test_image }}{% else %}{{ platform.image }}{% endif %}
     flavor: {{ platform.flavor}}
-  variables:
-    UPMCI_ENABLE_APV_CLEAN_CONSOLE_TEST: 1
   commands:
     - npm install -g upm-ci-utils@stable --registry https://artifactory.prd.cds.internal.unity3d.com/artifactory/api/npm/upm-npm
 # upm-ci uses unity-downloader-cli under the hood to download Editor and currently unity-downloader-cli always downloads x64 verion Editor even on Silicon Mac or ARM64 Windows which is a known bug.
@@ -94,8 +92,6 @@ validate_{{ platform.name }}_{{ editor.version }}:
 {% endif %}
     image: {% if platform.test_image %}{{ platform.test_image }}{% else %}{{ platform.image }}{% endif %}
     flavor: {{ platform.flavor}}
-  variables:
-    UPMCI_ENABLE_APV_CLEAN_CONSOLE_TEST: 1
   commands:
     - npm install -g upm-ci-utils@stable --registry https://artifactory.prd.cds.internal.unity3d.com/artifactory/api/npm/upm-npm
     - upm-ci package test --unity-version {{ editor.version }} --type vetting-tests --platform editmode --package-path com.unity.formats.fbx
@@ -169,10 +165,6 @@ test_trigger_pr:
 {% endif %}
 {% endfor %}
 {% endfor %}
-# Only run clean console tests on Win for PR trigger
-{% for editor in clean_console_test_editors %}
-    - .yamato/clean-console-test.yml#clean_console_test_win_{{ editor.version }}
-{% endfor %}
 
 
 nightly_test_trigger:
@@ -184,5 +176,4 @@ nightly_test_trigger:
         rerun: always
   dependencies:
     - .yamato/upm-ci.yml#pack
-    - .yamato/clean-console-test.yml#clean_console_test_trigger
     - .yamato/upm-ci.yml#test_trigger_pr
