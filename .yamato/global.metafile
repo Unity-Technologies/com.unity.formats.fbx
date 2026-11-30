@@ -17,6 +17,10 @@ all_test_editors:
   - version: 6000.7
   - version: trunk
 
+clean_console_test_editors:
+  - version: 6000.0
+  - version: trunk
+
 promotion_test_editors:
   - version: 6000.0
 

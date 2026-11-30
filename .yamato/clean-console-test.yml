@@ -1,0 +1,24 @@
+{% metadata_file .yamato/global.metafile %}
+---
+
+# Lightweight PR check: Windows only, oldest and newest Editor.
+# PVP-300-5: Editor log should be clean after loading the package.
+{% for editor in clean_console_test_editors %}
+clean_console_test_win_{{ editor.version }}:
+  name: Clean console test in {{ editor.version }} on win
+  agent:
+    type: {{ win_platform.type }}
+    image: {{ win_platform.image }}
+    flavor: {{ win_platform.flavor }}
+  commands:
+    - unity-downloader-cli -u {{ editor.version }} -c Editor --wait --published-only --path .Editor
+    - upm-pvp create-test-project test-formats.fbx --packages "upm-ci~/packages/*.tgz" --filter "com.unity.formats.fbx com.unity.formats.fbx.tests" --unity .Editor
+    - upm-pvp test --unity .Editor --packages "upm-ci~/packages/*.tgz" --results upm-ci~/pvp
+    - upm-pvp require "PVP-300-5" --results upm-ci~/pvp
+  artifacts:
+    pvp-results:
+      paths:
+        - upm-ci~/pvp/**/*
+  dependencies:
+    - .yamato/upm-ci.yml#pack
+{% endfor %}

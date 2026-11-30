@@ -165,6 +165,10 @@ test_trigger_pr:
 {% endif %}
 {% endfor %}
 {% endfor %}
+# Lightweight clean console check on Windows only.
+{% for editor in clean_console_test_editors %}
+    - .yamato/clean-console-test.yml#clean_console_test_win_{{ editor.version }}
+{% endfor %}
 
 
 nightly_test_trigger:
