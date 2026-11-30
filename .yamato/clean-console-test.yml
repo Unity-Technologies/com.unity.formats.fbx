@@ -1,51 +1,24 @@
 {% metadata_file .yamato/global.metafile %}
 ---
 
-{% for platform in platforms %}
+# Lightweight PR check: Windows only, oldest and newest Editor.
+# PVP-300-5: Editor log should be clean after loading the package.
 {% for editor in clean_console_test_editors %}
-# Clean console test jobs
-clean_console_test_{{ platform.name }}_{{ editor.version }}:
-  name: Clean console test in {{ editor.version }} on {{ platform.name }}
+clean_console_test_win_{{ editor.version }}:
+  name: Clean console test in {{ editor.version }} on win
   agent:
-    type: {{ platform.type }}
-{% if platform.model %}
-    model: {{ platform.model }}
-{% endif %}
-    image: {% if platform.test_image %}{{ platform.test_image }}{% else %}{{ platform.image }}{% endif %}
-    flavor: {{ platform.flavor}}
+    type: {{ win_platform.type }}
+    image: {{ win_platform.image }}
+    flavor: {{ win_platform.flavor }}
   commands:
-{% if platform.name contains "win" -%}
-    - build.cmd
-{% elsif platform.name contains "mac" -%}
-    - cmake --version || brew install cmake
-    - ./build.sh
-{% else %}
-    - ./build.sh
-{% endif %}
-    - brick_source: git@github.cds.internal.unity3d.com:wind-xu/clean_console_test_brick.git@main
-      variables:
-        CLEAN_CONSOLE_TEST_FOR: package
-        PACKAGE_PATH: ./com.unity.formats.fbx
-        EDITOR_VERSION: {{ editor.version }}
-        WARNINGS_AS_ERRORS: false
-{% if platform.model == "M1" or platform.model == "arm" %}
-  variables:
-    EDITOR_ARCHITECTURE: arm64
-{% endif %}
-{% endfor %}
-{% endfor %}
-
-clean_console_test_trigger:
-  name: Clean console test trigger
+    - unity-downloader-cli -u {{ editor.version }} -c Editor --wait --published-only --path .Editor
+    - upm-pvp create-test-project test-formats.fbx --packages "upm-ci~/packages/*.tgz" --filter "com.unity.formats.fbx com.unity.formats.fbx.tests" --unity .Editor
+    - upm-pvp test --unity .Editor --packages "upm-ci~/packages/*.tgz" --results upm-ci~/pvp
+    - upm-pvp require "PVP-300-5" --results upm-ci~/pvp
+  artifacts:
+    pvp-results:
+      paths:
+        - upm-ci~/pvp/**/*
   dependencies:
-{% for platform in platforms %}
-{% for editor in clean_console_test_editors %}
-# On ARM64 Windows, only run clean console test in trunk. On other platforms, run clean console tests in all editor versions.
-# Trunk has no Intel Mac editor.
-{% if editor.version == "trunk" or platform.model != "arm" %}
-{% if editor.version != "trunk" or platform.name != "mac" %}
-    - .yamato/clean-console-test.yml#clean_console_test_{{ platform.name }}_{{ editor.version }}
-{% endif %}
-{% endif %}
-{% endfor %}
+    - .yamato/upm-ci.yml#pack
 {% endfor %}
