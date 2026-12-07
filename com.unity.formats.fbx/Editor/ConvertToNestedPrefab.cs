@@ -4,7 +4,6 @@ using UnityEngine;
 using UnityEditor;
 using System.Linq;
 using System.IO;
-using System.Runtime.Serialization;
 #if UNITY_2021_2_OR_NEWER
 using UnityEditor.Search;
 #endif
@@ -25,11 +24,6 @@ namespace UnityEditor.Formats.Fbx.Exporter
 
         public ConvertToNestedPrefabException(string message, System.Exception inner)
             : base(message, inner)
-        {
-        }
-
-        protected ConvertToNestedPrefabException(SerializationInfo info, StreamingContext context)
-            : base(info, context)
         {
         }
     }

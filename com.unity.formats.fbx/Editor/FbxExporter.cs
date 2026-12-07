@@ -6,7 +6,6 @@ using UnityEngine.Timeline;
 using System.Linq;
 using Autodesk.Fbx;
 using System.Runtime.CompilerServices;
-using System.Runtime.Serialization;
 using UnityEditor.Formats.Fbx.Exporter.Visitors;
 using UnityEngine.Playables;
 
@@ -51,9 +50,6 @@ namespace UnityEditor.Formats.Fbx.Exporter
 
         public ModelExportException(string message, System.Exception inner)
             : base(message, inner) {}
-
-        protected ModelExportException(SerializationInfo info, StreamingContext context)
-            : base(info, context) {}
     }
 
     /// <summary>
