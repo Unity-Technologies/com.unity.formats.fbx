@@ -292,7 +292,7 @@ namespace UnityEditor.Formats.Fbx.Exporter
                 var lines = File.ReadAllLines(ChangeLogPath);
                 var regexes = new string[]
                 {
-                    @"^\s*##\s*\[(.*)\]",
+                    @"^\s*##\s*\[(\d.*)\]",
                     @"^\s*\*\*Version\*\*:\s*(.*)\s*"
                 };
                 foreach (var line in lines)
