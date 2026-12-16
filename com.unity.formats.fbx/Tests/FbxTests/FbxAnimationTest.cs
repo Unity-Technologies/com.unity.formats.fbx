@@ -813,6 +813,29 @@ namespace FbxExporter.UnitTests
             return tester.DoIt();
         }
 
+        [Test]
+        public void ExportAnimatorWithoutDefaultStateTest()
+        {
+            var controller = new UnityEditor.Animations.AnimatorController();
+            controller.AddLayer("Base");
+            controller.layers[0].stateMachine.AddStateMachine("Empty", Vector3.zero);
+            Assert.That(controller.layers[0].stateMachine.defaultState, Is.Null);
+
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.AddComponent<Animator>().runtimeAnimatorController = controller;
+
+            try
+            {
+                var exportOptions = new ExportModelOptions { ModelAnimIncludeOption = Include.ModelAndAnim };
+                Assert.That(ModelExporter.ExportObject(GetRandomFbxFilePath(), go, exportOptions), Is.Not.Null);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+                Object.DestroyImmediate(controller);
+            }
+        }
+
         // Blend shape curves are already in the 0..100 range that FBX uses for DeformPercent.
         [Test]
         [TestCase("BodyWeight")]
