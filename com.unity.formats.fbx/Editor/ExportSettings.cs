@@ -5,7 +5,6 @@ using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Runtime.Serialization;
 using UnityEditor.Presets;
 
 namespace UnityEditor.Formats.Fbx.Exporter
@@ -105,9 +104,6 @@ namespace UnityEditor.Formats.Fbx.Exporter
 
         internal FbxExportSettingsException(string message, System.Exception inner)
             : base(message, inner) {}
-
-        internal FbxExportSettingsException(SerializationInfo info, StreamingContext context)
-            : base(info, context) {}
     }
 
     [CustomEditor(typeof(ExportSettings))]
