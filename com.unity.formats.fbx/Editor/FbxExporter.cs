@@ -3649,9 +3649,10 @@ namespace UnityEditor.Formats.Fbx.Exporter
                 {
                     var dController = controller as UnityEditor.Animations.AnimatorController;
                     var controllerLayers = dController != null ? dController.layers : null;
-                    if (controllerLayers != null && controllerLayers.Length > 0)
+                    var defaultState = controllerLayers != null && controllerLayers.Length > 0 ? controllerLayers[0].stateMachine.defaultState : null;
+                    if (defaultState != null)
                     {
-                        var motion = controllerLayers[0].stateMachine.defaultState.motion;
+                        var motion = defaultState.motion;
                         var defaultClip = motion as AnimationClip;
                         if (defaultClip)
                         {

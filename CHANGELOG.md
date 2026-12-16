@@ -14,6 +14,7 @@
 - Fixed objects without an enabled renderer being exported with a mesh when **Export Unrendered** is disabled and **Keep Instances** is enabled and the mesh is shared with a rendered object.
 - Fixed blend shape animation being exported 100 times too large when the blend shape's name ends in "weight".
 - Fixed blend shape animation not being exported when the blend shape name contains a space, such as Blender's default shape key names "Key 1" and "Key 2".
+- Fixed a NullReferenceException when exporting an object whose Animator Controller has no default state, such as a controller that only contains an empty Sub-State Machine (UUM-129652).
 - Fixed skinned meshes losing bone weights on export. If a bone was null or a vertex had a zero-weight influence, the vertices after it were exported with missing or wrong skin weights.
 
 ## [5.1.6] - 2026-06-03
